@@ -6,4 +6,5 @@
   (:export #:ahash
            #:dhash
            #:phash
+           #:with-phash-plan
            #:hamming-distance))

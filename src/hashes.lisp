@@ -77,6 +77,11 @@ brighter or darker than the neighbour pixels."
                       (incf idx)))
     result))
 
+(defmacro with-phash-plan ((plan) &body body)
+  "Create a plan for calculating pHash. Destroy it when control leaves body."
+  `(fftw:with-r2r-plan (,plan :redft10 '(32 32))
+     ,@body))
+
 (sera:-> phash (fftw:r2r-plan imago:image) (values (signed-byte 64) &optional))
 (defun phash (plan image)
   "Return pHash of an @c(image) of type @c(imago:image). This
