@@ -92,4 +92,7 @@
   (test-hash #'dhash))
 
 (test phash
-  (test-hash #'phash))
+  (cl-fftw/single:with-r2r-plan (plan :redft10 '(32 32))
+    (test-hash
+     (lambda (image)
+       (phash plan image)))))

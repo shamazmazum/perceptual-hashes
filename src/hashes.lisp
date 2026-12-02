@@ -77,13 +77,14 @@ brighter or darker than the neighbour pixels."
                       (incf idx)))
     result))
 
-(sera:-> phash (imago:image) (values (signed-byte 64) &optional))
-(defun phash (image)
+(sera:-> phash (fftw:r2r-plan imago:image) (values (signed-byte 64) &optional))
+(defun phash (plan image)
   "Return pHash of an @c(image) of type @c(imago:image). This
-algorithm is based on analyzing spectrum of an image."
+algorithm is based on analyzing spectrum of an image. @c(plan) must be
+a plan for REDFT10 transform of 32x32 array of single-float elements."
   (declare (optimize (speed 3)))
   (let* ((pixels (thumbnail image 32))
-         (dct (cut-freqs (fftw:%r2r pixels :redft10))))
+         (dct (cut-freqs (fftw:r2r plan pixels))))
     ;; Throw away the mean intensity
     (setf (aref dct 0 0) 0.0)
     (let ((mean (mean dct)))
