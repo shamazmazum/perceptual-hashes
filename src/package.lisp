@@ -2,7 +2,6 @@
   (:use #:cl)
   (:local-nicknames (:sera :serapeum)
                     (:alex :alexandria))
-  (:export #:hash
-           #:ahash
+  (:export #:ahash
            #:dhash
            #:hamming-distance))
