@@ -9,28 +9,18 @@ are a measure of similarity between images.
 
 Installation
 ------------
-You can install **perceptual-hashes** from [Ultralisp](https://ultralisp.org/)
-repository. Add Ultralisp repository to quicklisp (if you haven't already):
-
-~~~~
-(ql-dist:install-dist "http://dist.ultralisp.org/"
-                      :prompt nil)
-~~~~
-
-and install **perceptual-hashes**:
-
-~~~~
-(ql:quickload :perceptual-hashes)
-~~~~
+You can install **perceptual-hashes** via qlot.
 
 Supported algorithms
 --------------------
 The following algorithms are supported:
 
 * **aHash**: An algorithm based on whenever each pixel of an image is
-  brighter or darker than the average luminance of all pixels.
+  brighter or darker than the average luminance of all pixels (the most fast,
+  poor quality).
 * **dHash**: An algorithm based on whenever each pixel of an image is
-  brighter or darker than its neighbours.
+  brighter or darker than its neighbours (fast enough, fair quality).
+* **pHash**: An algorithm based on image spectrum analysis (the most robust).
 
 You can find more information
 [here](http://www.hackerfactor.com/blog/?/archives/529-Kind-of-Like-That.html).
@@ -39,13 +29,13 @@ Examples
 --------
 
 ~~~~~
-(defconstant +threshold+ 45
+(defconstant +threshold+ 5
     "The distance between hashes can vary from 0 to (length hash) =
-1024. If it is small enough (<= ~45) the images are similar")
+64. If it is small enough (<= ~5) the images are similar")
 
 (defun images-similar-p (image1 image2)
-    (let ((hash1 (perceptual-hashes:ahash image1))
-          (hash2 (perceptual-hashes:ahash image2)))
+    (let ((hash1 (perceptual-hashes:dhash image1))
+          (hash2 (perceptual-hashes:dhash image2)))
         (< (perceptual-hashes:hamming-distance hash1 hash2)
            +threshold+)))
 ~~~~~
