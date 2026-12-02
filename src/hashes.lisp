@@ -18,8 +18,8 @@
   (let ((size (array-total-size array)))
     (/ (loop for i below size
              for x = (row-major-aref array i)
-             sum x fixnum)
-       (float size))))
+             sum x single-float)
+       size)))
 
 (sera:-> ahash (imago:image) (values (signed-byte 64) &optional))
 (defun ahash (image)
@@ -62,6 +62,39 @@ brighter or darker than the neighbour pixels."
                           0 1))
                      i (1+ j)))))))
     (unsigned->signed (%go 0 0 0)))))
+
+(sera:-> cut-freqs ((simple-array single-float (32 32)))
+         (values (simple-array single-float (8 8)) &optional))
+(defun cut-freqs (dct)
+  (declare (optimize (speed 3)))
+  (let ((result (make-array '(8 8) :element-type 'single-float)))
+    (loop with idx = 0
+          for i below 8
+          for off = (array-row-major-index dct i 0)
+          do (loop for j below 8
+                   do (setf (row-major-aref result idx)
+                            (row-major-aref dct (+ off j)))
+                      (incf idx)))
+    result))
+
+(sera:-> phash (imago:image) (values (signed-byte 64) &optional))
+(defun phash (image)
+  "Return pHash of an @c(image) of type @c(imago:image). This
+algorithm is based on analyzing spectrum of an image."
+  (declare (optimize (speed 3)))
+  (let* ((pixels (thumbnail image 32))
+         (dct (cut-freqs (fftw:%r2r pixels :redft10))))
+    ;; Throw away the mean intensity
+    (setf (aref dct 0 0) 0.0)
+    (let ((mean (mean dct)))
+      (labels ((%go (acc n)
+                 (declare (type (unsigned-byte 64) acc))
+                 (if (= n (array-total-size dct)) acc
+                     (%go (logior (ash acc 1)
+                                  (if (< (row-major-aref dct n) mean) 0 1))
+                          (1+ n)))))
+        (unsigned->signed
+         (%go 0 0))))))
 
 (sera:-> hamming-distance ((signed-byte 64) (signed-byte 64))
          (values (integer 0 64) &optional))

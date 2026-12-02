@@ -16,7 +16,7 @@
 ;; This will not work properly for images with dimensions less than
 ;; THUMB-SIZE but since THUMB-SIZE is small, this is probably OK.
 (sera:-> %thumbnail ((simple-array (unsigned-byte 8) (* *)) (unsigned-byte 16))
-         (values (simple-array (unsigned-byte 8) (* *)) &optional))
+         (values (simple-array single-float (* *)) &optional))
 (defun %thumbnail (array thumb-size)
   (declare (optimize (speed 3)))
   (let ((sum    (make-array (list thumb-size thumb-size)
@@ -26,7 +26,7 @@
                             :element-type 'fixnum
                             :initial-element 0))
         (result (make-array (list thumb-size thumb-size)
-                            :element-type '(unsigned-byte 8)))
+                            :element-type 'single-float))
         (height (array-dimension array 0))
         (width  (array-dimension array 1)))
     (dotimes (i height)
@@ -38,12 +38,12 @@
                 (aref array i j)))))
     (loop for i below (array-total-size result) do
       (setf (row-major-aref result i)
-            (floor (row-major-aref sum i)
-                   (max 1 (row-major-aref count i)))))
+            (/ (row-major-aref sum i)
+               (float (max 1 (row-major-aref count i))))))
     result))
 
 (sera:-> thumbnail (imago:image (unsigned-byte 16))
-         (values (simple-array (unsigned-byte 8) (* *)) &optional))
+         (values (simple-array single-float (* *)) &optional))
 (defun thumbnail (image thumb-size)
   "Convert an image into a small thumbnail array of pixel intensity."
   (%thumbnail (intensities image) thumb-size))

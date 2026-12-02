@@ -14,3 +14,7 @@
  (:class qlot/source/ql:source-ql
   :initargs (:%version :latest)
   :version "ql-2024-10-12"))
+("cl-fftw" .
+ (:class qlot/source/github:source-github
+  :initargs (:repos "shamazmazum/cl-fftw" :ref nil :branch nil :tag "v0.4")
+  :version "github-3989f5ad7aa9d320d35c134134843e43e88610e1"))

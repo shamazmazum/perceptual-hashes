@@ -1,7 +1,9 @@
 (defpackage perceptual-hashes
   (:use #:cl)
-  (:local-nicknames (:sera :serapeum)
-                    (:alex :alexandria))
+  (:local-nicknames (#:sera #:serapeum)
+                    (#:alex #:alexandria)
+                    (#:fftw #:cl-fftw/single))
   (:export #:ahash
            #:dhash
+           #:phash
            #:hamming-distance))
