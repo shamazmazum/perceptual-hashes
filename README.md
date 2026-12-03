@@ -16,7 +16,7 @@ Supported algorithms
 The following algorithms are supported:
 
 * **aHash**: An algorithm based on whenever each pixel of an image is
-  brighter or darker than the average luminance of all pixels (the most fast,
+  brighter or darker than the average luminance of all pixels (the fastest,
   poor quality).
 * **dHash**: An algorithm based on whenever each pixel of an image is
   brighter or darker than its neighbours (fast enough, fair quality).
